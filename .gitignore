@@ -1,0 +1,3 @@
+# Git ignorera vendor/ et config.php, mais il enverra config.example.php sur GitHub.
+vendor/
+config.php
