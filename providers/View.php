@@ -2,9 +2,11 @@
 // Affiche les pages avec Twig et fait les redirections.
 namespace App\Providers;
 
+// Importe les classes de Twig pour lire et afficher les templates.
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
 
+// View : classe utilisée par les contrôleurs pour afficher une page (render) ou changer de page (redirect).
 class View {
 
     // Affiche un template Twig du dossier views avec ses données.
