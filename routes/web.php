@@ -11,4 +11,8 @@ Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
 Route::get('/logout', 'AuthController@delete');
 
+// Inscription
+Route::get('/register', 'UserController@create');
+Route::post('/register', 'UserController@store');
+
 Route::dispatch();

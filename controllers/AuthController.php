@@ -19,18 +19,18 @@ class AuthController{
         $val = new Validator;
 
         // Pas de unique() ici : au login, le courriel doit exister.
-        $val->field('username', $data['username'])->max(50)->required()->email();
-        $val->field('password', $data['password'])->max(20)->min(6);
+        $val->field('email', $data['email'], 'Courriel')->max(255)->required()->email();
+        $val->field('password', $data['password'], 'Mot de passe')->max(20)->min(6);
 
         if($val->isSuccess()){
             $user = new User;
 
             // checkUser : vérifie le courriel et le mot de passe, puis crée la session.
-            if($user->checkUser($data['username'], $data['password'])){
-                return View::redirect('client/create');
+            if($user->checkUser($data['email'], $data['password'])){
+                return View::redirect('');
             }else{
                 // Un seul message : on ne dit pas si c'est le courriel ou le mot de passe qui est faux.
-                $errors['message'] = "Please check your credentials";
+                $errors['message'] = "Courriel ou mot de passe incorrect.";
                 return View::render('auth/create', ['errors' => $errors, 'user' =>$data]);
             }
         }else{

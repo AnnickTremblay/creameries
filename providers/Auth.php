@@ -1,5 +1,5 @@
 <?php
-// Vérifie si l'utilisateur est connecté et s'il a le bon privilège.
+// Vérifie si l'utilisateur est connecté et s'il a le bon rôle.
 namespace App\Providers;
 use App\Providers\View;
 
@@ -15,9 +15,10 @@ class Auth{
         }
     }
 
-    // Retourne true si l'utilisateur a le privilège demandé, sinon redirige vers le login.
-    static public function privilege(int $id){
-        if($_SESSION['user_privilege'] == $id){
+    // Retourne true si le rôle de l'utilisateur est dans la liste, sinon redirige vers le login.
+    static public function role(array $roles){
+        // in_array : vérifie si le rôle de la session fait partie de la liste.
+        if(in_array($_SESSION['user_role'], $roles)){
             return true;
         }else{
             return View::redirect('login');

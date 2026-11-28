@@ -25,34 +25,35 @@ class Validator {
     // Règles : chacune retourne $this pour pouvoir les enchaîner.
     public function required(){
         if(empty($this->value)){
-            $this->errors[$this->key]="$this->name is required";
+            $this->errors[$this->key]="$this->name est obligatoire.";
         }
         return $this;
     }
 
     public function min(int $length){
         if(strlen($this->value) < $length){
-            $this->errors[$this->key]="$this->name must be equal or greatter than $length characters";
+            $this->errors[$this->key]="$this->name doit contenir au moins $length caractères.";
         }
         return $this;
     }
 
-      public function max(int $length){
+    public function max(int $length){
         if(strlen($this->value) > $length){
-            $this->errors[$this->key]="$this->name must be equal or less than $length characters";
+            $this->errors[$this->key]="$this->name doit contenir au plus $length caractères.";
         }
         return $this;
     }
 
     public function int(){
         if(!filter_var($this->value, FILTER_VALIDATE_INT)){
-             $this->errors[$this->key]="$this->name must be an integer";
+             $this->errors[$this->key]="$this->name doit être un nombre entier.";
         }
+        return $this;
     }
 
     public function email(){
         if(!empty($this->value) && !filter_var($this->value, FILTER_VALIDATE_EMAIL)){
-             $this->errors[$this->key]="Invalid $this->name format";
+             $this->errors[$this->key]="$this->name n'a pas un format valide.";
         }
         return $this;
     }
@@ -63,7 +64,7 @@ class Validator {
         $model = new $model;
         $unique = $model->unique($this->key, $this->value);
         if($unique){
-            $this->errors[$this->key] = "$this->name must be unique";
+            $this->errors[$this->key] = "$this->name est déjà utilisé.";
         }
         return $this;
     }
