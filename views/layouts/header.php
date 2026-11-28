@@ -24,4 +24,4 @@
         </ul>
     </nav>
     <main>
-    Hello {{ session.user_name}}
+    Bonjour {{ session.user_name}}
