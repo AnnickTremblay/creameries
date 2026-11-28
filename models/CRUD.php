@@ -6,7 +6,12 @@ namespace App\Models;
 
     // Les accès à la DB viennent de config.php qui ne va pas sur GitHub.
     final public function __construct(){
-        parent::__construct('mysql:host='.DB_HOST.'; dbname='.DB_NAME.'; port='.DB_PORT.'; charset=utf8', DB_USER, DB_PASS);
+        parent::__construct('mysql:host='.DB_HOST.'; dbname='.DB_NAME.'; port='.DB_PORT.'; charset=utf8mb4', DB_USER, DB_PASS);
+
+        // FETCH_ASSOC : chaque ligne revient comme un tableau ['colonne' => valeur].
+        $this->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
+        // ERRMODE_EXCEPTION : une erreur SQL arrête le code avec un message clair.
+        $this->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
     }
 
     // Retourne toutes les lignes de la table, triées par $field.
@@ -35,12 +40,13 @@ namespace App\Models;
 
     // Insère une ligne avec seulement les champs permis ($fillable) et retourne son id.
     final public function insert(array $data){
-          $data_keys = array_fill_keys($this->fillable, '');
-          $data = array_intersect_key($data, $data_keys);
-          $fieldName = implode(', ', array_keys($data));
-          $fieldBindValue = ":".implode(', :', array_keys($data));
-          $sql = "INSERT INTO $this->table ($fieldName) VALUES ($fieldBindValue);";
-          $stmt = $this->prepare($sql);
+        $data_keys = array_fill_keys($this->fillable, '');
+        $data = array_intersect_key($data, $data_keys);
+        $fieldName = implode(', ', array_keys($data));
+        $fieldBindValue = ":".implode(', :', array_keys($data));
+        $sql = "INSERT INTO $this->table ($fieldName) VALUES ($fieldBindValue);";
+        $stmt = $this->prepare($sql);
+        
         foreach($data as $key=>$value){
             $stmt->bindValue(":$key", $value);
         }
