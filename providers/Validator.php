@@ -58,6 +58,14 @@ class Validator {
         return $this;
     }
 
+    // Vérifie que la valeur est identique à une autre (ex. confirmation du mot de passe).
+    public function same(string $other){
+        if($this->value != $other) {
+             $this->errors[$this->key]="$this->name ne correspond pas au mot de passe choisi précédemment.";
+        }
+        return $this;
+    }
+
     // Vérifie dans la base que la valeur n'existe pas déjà. $model : ex. 'User'.
     public function unique(string $model){
         $model = 'App\\Models\\'.$model;
