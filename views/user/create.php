@@ -72,12 +72,34 @@
                         required
                     >
                 </password-toggle>
+
                 <span class="auth-page__hint site-form-hint">
                     (entre 6 et 20 caractères)
                 </span>
                 <p id="password-feedback" class="auth-page__feedback" hidden></p>
                 {% if errors.password is defined %}
                     <p class="auth-page__error site-form-error">{{ errors.password }}</p>
+                {% endif %}
+            </div>
+
+            {# password_confirm : le mot de passe retapé, comparé dans UserController. #}
+            <div class="auth-page__group site-form-field">
+                <label for="password_confirm" class="auth-page__label site-form-label">
+                    Confirmer le mot de passe
+                </label>
+                <password-toggle>
+                    <input
+                        type="password"
+                        id="password_confirm"
+                        name="password_confirm"
+                        autocomplete="new-password"
+                        placeholder="********"
+                        class="auth-page__input site-form-input{% if errors.password_confirm is defined %} auth-page__input--error site-form-input__error{% endif %}"
+                        required
+                    >
+                </password-toggle>
+                {% if errors.password_confirm is defined %}
+                    <p class="auth-page__error site-form-error">{{ errors.password_confirm }}</p>
                 {% endif %}
             </div>
 

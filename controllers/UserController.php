@@ -21,6 +21,7 @@ class UserController {
         $val->field('last_name', $data['last_name'], 'Nom')->required()->max(100);
         $val->field('email', $data['email'], 'Courriel')->required()->max(255)->email()->unique('User');
         $val->field('password', $data['password'], "Mot de passe")->max(20)->min(6);
+        $val->field('password_confirm', $data['password_confirm'], "Confirmation")->required()->same($data['password']);
 
         if($val->isSuccess()){
             // role : seulement client ou owner, jamais admin à partir du formulaire.
@@ -31,9 +32,14 @@ class UserController {
             $user = new User;
             // Le mot de passe est haché avant d'être enregistré.
             $data['password_hash'] = $user->hashPassword($data['password']);
+
             $user = $user->insert($data);
+
             if($user){
-                return View::redirect('login');
+                // checkUser : connecte la personne tout de suite après son inscription.
+                $newUser = new User;
+                $newUser->checkUser($data['email'], $data['password']);
+                return View::redirect('');
             }else{
                 return View::render('error', ['msg' => "Le compte n'a pas pu être créé."]);
             }
