@@ -1,4 +1,31 @@
-{{include('layouts/header.php', {title: 'Accueil'})}}
-    <h1>Crèmeries</h1>
-    <p>Connexion réussie : {{ cities|length }} ville(s) dans la table cities.</p>
-{{include('layouts/footer.php')}}
+{# Accueil : liste des crèmeries (home.gotmpl + shop_list.gotmpl de cone-pistache) #}
+{{ include('layouts/header.php', {title: 'Crèmeries'}) }}
+<h1>Crèmeries</h1>
+
+{% if shops %}
+    <p class="shop-list__count">{{ shops|length }} crèmerie(s) trouvée(s)</p>
+    <div class="shop-list">
+        {% for shop in shops %}
+        <div class="shop-card">
+            <article class="shop-card__body">
+                <h2 class="shop-card__title">{{ shop.name }}</h2>
+                <address>
+                    {{ shop.address }}<br>
+                    {{ shop.city_name }}, {{ shop.province_name }}
+                </address>
+                {% if shop.description %}
+                <p class="shop-card__description">{{ shop.description }}</p>
+                {% endif %}
+                {# Bouton Modifier pour l'admin ou la propriétaire de cette crèmerie #}
+                {% if not guest and (session.user_role == 'admin' or session.user_id == shop.owner_id) %}
+                <a class="shop-card__button site-button" href="{{ base }}/shop/edit?id={{ shop.id }}">Modifier</a>
+                {% endif %}
+            </article>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    {# Même classe que le compteur pour avoir la marge à gauche #}
+    <p class="shop-list__count shop-list__empty">Aucune crèmerie trouvée</p>
+{% endif %}
+{{ include('layouts/footer.php') }}

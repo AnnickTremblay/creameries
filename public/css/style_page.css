@@ -56,6 +56,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Espace entre la description et le bouton Modifier */
+.shop-card__button {
+  margin-top: var(--spacing-lg);
+}
+
 .shop-card__tags {
   display: flex;
   flex-wrap: wrap;
