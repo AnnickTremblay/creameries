@@ -13,6 +13,10 @@ Route::get('/shop/edit', 'ShopController@edit');
 Route::post('/shop/edit', 'ShopController@update');
 Route::post('/shop/delete', 'ShopController@delete');
 
+// Mon compte : afficher et enregistrer le profil client
+Route::get('/account', 'ProfileController@show');
+Route::post('/account', 'ProfileController@update');
+
 // Connexion et déconnexion
 Route::get('/login', 'AuthController@create');
 Route::post('/login', 'AuthController@store');
