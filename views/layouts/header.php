@@ -32,11 +32,11 @@
                 {% else %}
                     {# user_name : prénom et nom gardés dans la session au login #}
                     <li class="nav-list__item"><span class="nav-list__link">Bonjour {{ session.user_name }}</span></li>
-                    <li class="nav-list__item"><a href="{{ base }}/shops/favorites" class="nav-list__link">Mes favoris</a></li>
+                    <li class="nav-list__item"><a href="{{ base }}/favorites" class="nav-list__link">Mes favoris</a></li>
                     {# Liens des propriétaires et de l'admin seulement, la vraie protection est dans le contrôleur #}
                     {% if session.user_role in ['owner', 'admin'] %}
                         <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
-                        <li class="nav-list__item"><a href="{{ base }}/shops/owned" class="nav-list__link">Mes crèmeries</a></li>
+                        <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
                     {% endif %}
                     <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
                     {# La route /logout est en GET, donc un lien suffit #}
