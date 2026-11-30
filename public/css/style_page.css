@@ -107,6 +107,13 @@
   display: block;
 }
 
+/* Message de bienvenue sous le menu, aligné à droite */
+.greeting {
+  text-align: right;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-style: italic;
+}
+
 /* ===== Responsive ===== */
 
 @media (max-width: 1024px) {

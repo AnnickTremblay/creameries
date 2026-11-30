@@ -1,48 +1,50 @@
 {# En-tête et menu de toutes les pages (base.gotmpl + nav.gotmpl de cone-pistache) #}
 <!DOCTYPE html>
 <html lang="fr-CA">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} - Cone</title>
-    <link rel="stylesheet" href="{{ asset }}/css/style.css">
-    {# nav.js : bouton du mode sombre #}
-    <script type="module" src="{{ asset }}/js/nav.js"></script>
-    {# password.js : bouton Afficher/Cacher des mots de passe #}
-    <script type="module" src="{{ asset }}/js/password.js"></script>
-    {# scripts : JS en plus pour une seule page, envoyé par le contrôleur #}
-    {% for script in scripts|default([]) %}
-    <script type="module" src="{{ asset }}/js/{{ script }}"></script>
-    {% endfor %}
-</head>
-<body>
-    <header class="header">
-        <nav class="nav">
-            <a href="{{ base }}/" class="nav-logo brand-logo">Cone</a>
-            {# La case à cocher ouvre et ferme le menu sur mobile, sans JS #}
-            <input type="checkbox" id="nav-toggle" class="nav-toggle">
-            <label for="nav-toggle" class="nav-toggle__label">
-                <span>&#x2630;</span>
-            </label>
-            <ul class="nav-list">
-                <li class="nav-list__item"><a href="{{ base }}/" class="nav-list__link">Crèmeries</a></li>
-                {% if guest %}
-                    <li class="nav-list__item"><a href="{{ base }}/login" class="nav-list__link">Se connecter</a></li>
-                    <li class="nav-list__item"><a href="{{ base }}/register" class="nav-list__link">Créer un compte</a></li>
-                {% else %}
-                    {# user_name : prénom et nom gardés dans la session au login #}
-                    <li class="nav-list__item"><span class="nav-list__link">Bonjour {{ session.user_name }}</span></li>
-                    <li class="nav-list__item"><a href="{{ base }}/shops/favorites" class="nav-list__link">Mes favoris</a></li>
-                    {# Liens des propriétaires et de l'admin seulement, la vraie protection est dans le contrôleur #}
-                    {% if session.user_role in ['owner', 'admin'] %}
-                        <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
-                        <li class="nav-list__item"><a href="{{ base }}/shops/owned" class="nav-list__link">Mes crèmeries</a></li>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ title }} - Cone</title>
+        <link rel="stylesheet" href="{{ asset }}/css/style.css">
+        {# nav.js : bouton du mode sombre #}
+        <script type="module" src="{{ asset }}/js/nav.js"></script>
+        {# password.js : bouton Afficher/Cacher des mots de passe #}
+        <script type="module" src="{{ asset }}/js/password.js"></script>
+        {# scripts : JS en plus pour une seule page, envoyé par le contrôleur #}
+        {% for script in scripts|default([]) %}
+            <script type="module" src="{{ asset }}/js/{{ script }}"></script>
+        {% endfor %}
+    </head>
+    <body>
+        <header class="header">
+            <nav class="nav">
+                <a href="{{ base }}/" class="nav-logo brand-logo">Cone</a>
+                {# La case à cocher ouvre et ferme le menu sur mobile, sans JS #}
+                <input type="checkbox" id="nav-toggle" class="nav-toggle">
+                <label for="nav-toggle" class="nav-toggle__label">
+                    <span>&#x2630;</span>
+                </label>
+                <ul class="nav-list">
+                    <li class="nav-list__item"><a href="{{ base }}/" class="nav-list__link">Crèmeries</a></li>
+                    {% if guest %}
+                        <li class="nav-list__item"><a href="{{ base }}/login" class="nav-list__link">Se connecter</a></li>
+                        <li class="nav-list__item"><a href="{{ base }}/register" class="nav-list__link">Créer un compte</a></li>
+                    {% else %}
+                        <li class="nav-list__item"><a href="{{ base }}/favorites" class="nav-list__link">Mes favoris</a></li>
+                        {# Liens des propriétaires et de l'admin seulement, la vraie protection est dans le contrôleur #}
+                        {% if session.user_role in ['owner', 'admin'] %}
+                            <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
+                            <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
+                        {% endif %}
+                        <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
+                        {# La route /logout est en GET, donc un lien suffit #}
+                        <li class="nav-list__item"><a href="{{ base }}/logout" class="nav-list__link">Se déconnecter</a></li>
                     {% endif %}
-                    <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
-                    {# La route /logout est en GET, donc un lien suffit #}
-                    <li class="nav-list__item"><a href="{{ base }}/logout" class="nav-list__link">Se déconnecter</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-    </header>
-    <main>
+                </ul>
+            </nav>
+        </header>
+        <main>
+            {# user_name : prénom et nom gardés dans la session au login #}
+            {% if not guest %}
+                <p class="greeting">Bonjour {{ session.user_name }}</p>
+            {% endif %}
