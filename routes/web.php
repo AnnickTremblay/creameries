@@ -2,9 +2,16 @@
 // Liste des routes : adresse → Contrôleur@méthode.
 use App\Routes\Route;
 
-// Accueil
-Route::get('/', 'HomeController@index');
-Route::get('/home', 'HomeController@index');
+// Accueil : la liste des crèmeries
+Route::get('/', 'ShopController@index');
+Route::get('/home', 'ShopController@index');
+
+// Ajouter, modifier et supprimer une crèmerie (propriétaire ou admin)
+Route::get('/shop/create', 'ShopController@create');
+Route::post('/shop/create', 'ShopController@store');
+Route::get('/shop/edit', 'ShopController@edit');
+Route::post('/shop/edit', 'ShopController@update');
+Route::post('/shop/delete', 'ShopController@delete');
 
 // Connexion et déconnexion
 Route::get('/login', 'AuthController@create');

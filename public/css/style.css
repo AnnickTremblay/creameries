@@ -188,6 +188,11 @@ address {
     font-size: var(--text-btn-size);
 }
 
+/* Libellés des boutons radio, ex. Client ou Propriétaire, à la même taille que les autres libellés */
+.site-form-field label {
+    font-size: var(--text-btn-size);
+}
+
 .site-form-hint {
     display: block;
     font-size: var(--text-body-xs);
