@@ -31,7 +31,7 @@
                         <li class="nav-list__item"><a href="{{ base }}/register" class="nav-list__link">Créer un compte</a></li>
                     {% else %}
                         <li class="nav-list__item"><a href="{{ base }}/favorites" class="nav-list__link">Mes favoris</a></li>
-                        {# Liens des propriétaires et de l'admin seulement, la vraie protection est dans le contrôleur #}
+                        {# Liens des propriétaires et de l'admin seulement. La vraie protection est dans le contrôleur #}
                         {% if session.user_role in ['owner', 'admin'] %}
                             <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
                             <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
@@ -44,7 +44,7 @@
             </nav>
         </header>
         <main>
-            {# user_name : prénom et nom gardés dans la session au login #}
+            {# user_name|title : met une majuscule au prénom et nom  gardés dans la session au login, même s'ils sont tapés en minuscules #}
             {% if not guest %}
-                <p class="greeting">Bonjour {{ session.user_name }}</p>
+                <p class="greeting">Bonjour {{ session.user_name|title }}</p>
             {% endif %}
