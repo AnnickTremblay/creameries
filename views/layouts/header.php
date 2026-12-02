@@ -30,11 +30,13 @@
                         <li class="nav-list__item"><a href="{{ base }}/login" class="nav-list__link">Se connecter</a></li>
                         <li class="nav-list__item"><a href="{{ base }}/register" class="nav-list__link">Créer un compte</a></li>
                     {% else %}
-                        <li class="nav-list__item"><a href="{{ base }}/favorites" class="nav-list__link">Mes favoris</a></li>
+                        {# Mes favoris : caché jusqu'à ce que la page existe (Sprint 3) #}
+                        {# <li class="nav-list__item"><a href="{{ base }}/favorites" class="nav-list__link">Mes favoris</a></li> #}
                         {# Liens des propriétaires et de l'admin seulement. La vraie protection est dans le contrôleur #}
                         {% if session.user_role in ['owner', 'admin'] %}
                             <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
-                            <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
+                            {# Mes crèmeries : caché jusqu'à ce que la page existe (T14, Sprint 2) #}
+                            {# <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li> #}
                         {% endif %}
                         <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
                         {# La route /logout est en GET, donc un lien suffit #}
