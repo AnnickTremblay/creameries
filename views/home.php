@@ -8,6 +8,15 @@
         {% for shop in shops %}
         <div class="shop-card">
             <article class="shop-card__body">
+                {# 1re image de la crèmerie (si elle en a une), cliquable vers la fiche, comme cone-pistache #}
+                {% if shop.image_url %}
+                <figure class="shop-card__figure">
+                    <a class="shop-card__link" href="{{ base }}/shop/show?id={{ shop.id }}">
+                        <img class="shop-card__image" src="{{ shop.image_url }}" alt="Photo de {{ shop.name }}" loading="lazy">
+                    </a>
+                </figure>
+                {% endif %}
+                {# Le nom devient un lien vers la fiche de la crèmerie (T14) #}
                 <h2 class="shop-card__title">
                     <a class="shop-card__link" href="{{ base }}/shop/show?id={{ shop.id }}">{{ shop.name }}</a>
                 </h2>
