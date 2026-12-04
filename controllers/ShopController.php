@@ -5,6 +5,7 @@ namespace App\Controllers;
 // Importe les modèles Shop et City et les classes View, Validator et Auth
 use App\Models\Shop;
 use App\Models\City;
+use App\Models\ShopImage;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
@@ -29,8 +30,12 @@ class ShopController{
             http_response_code(404);
             return View::render('error', ['msg' => 'Crèmerie introuvable']);
         }
-        // Pour l'instant seulement la crèmerie ; images et catégories viendront avec leurs modèles
-        return View::render('shop/show', ['shop' => $shop]);
+        // Les images de la crèmerie (1 à 3) ; les catégories viendront avec leur modèle
+        $image = new ShopImage;
+        return View::render('shop/show', [
+            'shop' => $shop,
+            'images' => $image->selectByShop($shop['id'])
+        ]);
     }
 
     // Affiche le formulaire pour ajouter une crèmerie
