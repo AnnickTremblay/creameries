@@ -17,6 +17,22 @@ class ShopController{
         return View::render('home', ['shops' => $shop->selectAllWithCity()]);
     }
 
+    // Affiche la fiche d'une crèmerie, ex. /shop/show?id=3 (tout le monde)
+    public function show($data = []){
+        $shop = false;
+        if(isset($data['id'])){
+            $crud = new Shop;
+            $shop = $crud->selectIdWithCity((int) $data['id']);
+        }
+        // Pas d'id ou id qui n'existe pas : page d'erreur
+        if(!$shop){
+            http_response_code(404);
+            return View::render('error', ['msg' => 'Crèmerie introuvable']);
+        }
+        // Pour l'instant seulement la crèmerie ; images et catégories viendront avec leurs modèles
+        return View::render('shop/show', ['shop' => $shop]);
+    }
+
     // Affiche le formulaire pour ajouter une crèmerie
     public function create(){
         if(!$this->canManage()) return;
