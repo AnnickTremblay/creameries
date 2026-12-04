@@ -58,6 +58,22 @@ class Validator {
         return $this;
     }
 
+    // Vérifie que la valeur est une adresse web (ex. lien d'une image). Vide = accepté.
+    public function url(){
+        if(!empty($this->value) && !filter_var($this->value, FILTER_VALIDATE_URL)){
+             $this->errors[$this->key]="$this->name doit être une adresse web valide.";
+        }
+        return $this;
+    }
+
+    // Vérifie que la valeur est un nombre positif, avec ou sans décimales (ex. un prix).
+    public function number(){
+        if(!is_numeric($this->value) || $this->value < 0){
+             $this->errors[$this->key]="$this->name doit être un nombre positif.";
+        }
+        return $this;
+    }
+
     // Vérifie que la valeur est identique à une autre (ex. confirmation du mot de passe).
     public function same(string $other){
         if($this->value != $other) {
