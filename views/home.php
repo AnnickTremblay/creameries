@@ -8,7 +8,9 @@
         {% for shop in shops %}
         <div class="shop-card">
             <article class="shop-card__body">
-                <h2 class="shop-card__title">{{ shop.name }}</h2>
+                <h2 class="shop-card__title">
+                    <a class="shop-card__link" href="{{ base }}/shop/show?id={{ shop.id }}">{{ shop.name }}</a>
+                </h2>
                 <address>
                     {{ shop.address }}<br>
                     {{ shop.city_name }}, {{ shop.province_name }}
