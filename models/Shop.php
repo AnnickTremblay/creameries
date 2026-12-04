@@ -33,4 +33,20 @@ class Shop extends CRUD{
         $stmt->execute();
         return $stmt->fetch();
     }
+
+    // Les crèmeries d'une propriétaire (page Mes crèmeries), avec la ville, la province et la 1re image
+    public function selectByOwner(int $ownerId):array{
+        // :owner_id = case vide remplie par bindValue (protège contre l'injection SQL)
+        $sql = "SELECT s.*, c.name AS city_name, p.name AS province_name, i.image_url
+                FROM shops s
+                JOIN cities c ON c.id = s.city_id
+                JOIN provinces p ON p.id = c.province_id
+                LEFT JOIN shop_images i ON i.shop_id = s.id AND i.position = 1
+                WHERE s.owner_id = :owner_id
+                ORDER BY s.name";
+        $stmt = $this->prepare($sql);
+        $stmt->bindValue(':owner_id', $ownerId);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }

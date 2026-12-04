@@ -35,8 +35,7 @@
                         {# Liens des propriétaires et de l'admin seulement. La vraie protection est dans le contrôleur #}
                         {% if session.user_role in ['owner', 'admin'] %}
                             <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
-                            {# Mes crèmeries : caché jusqu'à ce que la page existe (T14, Sprint 2) #}
-                            {# <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li> #}
+                            <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
                         {% endif %}
                         <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
                         {# La route /logout est en GET, donc un lien suffit #}

@@ -15,7 +15,7 @@ Route::post('/shop/delete', 'ShopController@delete');
 
 // Fiche d'une crèmerie (tout le monde) et Mes crèmeries (propriétaire ou admin)
 Route::get('/shop/show', 'ShopController@show');
-// Route::get('/shop/owned', 'ShopController@owned');
+Route::get('/shop/owned', 'ShopController@owned');
 
 // Mon compte : afficher et enregistrer le profil client
 Route::get('/account', 'ProfileController@show');

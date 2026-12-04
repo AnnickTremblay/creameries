@@ -2,7 +2,7 @@
 // Contrôleur des crèmeries : la liste de l'accueil, la fiche, puis ajouter, modifier et supprimer
 namespace App\Controllers;
 
-// Importe les modèles Shop, City,ShopImage et Category et les classes View, Validator et Auth
+// Importe les modèles Shop, City, ShopImage et Category et les classes View, Validator et Auth
 use App\Models\Shop;
 use App\Models\City;
 use App\Models\ShopImage;
@@ -39,6 +39,20 @@ class ShopController{
             'images' => $image->selectByShop($shop['id']),
             'categories' => $category->selectByShop($shop['id'])
         ]);
+    }
+
+    // Mes crèmeries : celles de la propriétaire connectée (toutes pour l'admin)
+    public function owned(){
+        // Seulement pour une propriétaire ou l'admin connecté
+        if(!$this->canManage()) return;
+        $crud = new Shop;
+        // L'admin gère toutes les crèmeries ; la propriétaire seulement les siennes
+        if($_SESSION['user_role'] == 'admin'){
+            $shops = $crud->selectAllWithCity();
+        }else{
+            $shops = $crud->selectByOwner($_SESSION['user_id']);
+        }
+        return View::render('shop/owned', ['shops' => $shops]);
     }
 
     // Affiche le formulaire pour ajouter une crèmerie
