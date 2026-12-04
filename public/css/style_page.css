@@ -49,6 +49,12 @@
   color: var(--color-title-red);
 }
 
+/* Le nom de la crèmerie se souligne au survol ou au clavier : on voit que c'est un lien vers la fiche */
+.shop-card__link:hover,
+.shop-card__link:focus-visible {
+  text-decoration: underline;
+}
+
 .shop-card__rating,
 .shop-card__description {
   margin-top: var(--spacing-md);

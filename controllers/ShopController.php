@@ -1,10 +1,12 @@
 <?php
-// Contrôleur des crèmeries : la liste de l'accueil, puis ajouter, modifier et supprimer
+// Contrôleur des crèmeries : la liste de l'accueil, la fiche, puis ajouter, modifier et supprimer
 namespace App\Controllers;
 
-// Importe les modèles Shop et City et les classes View, Validator et Auth
+// Importe les modèles Shop, City,ShopImage et Category et les classes View, Validator et Auth
 use App\Models\Shop;
 use App\Models\City;
+use App\Models\ShopImage;
+use App\Models\Category;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
@@ -15,6 +17,28 @@ class ShopController{
     public function index(){
         $shop = new Shop;
         return View::render('home', ['shops' => $shop->selectAllWithCity()]);
+    }
+
+    // Affiche la fiche d'une crèmerie, ex. /shop/show?id=3 (tout le monde)
+    public function show($data = []){
+        $shop = false;
+        if(isset($data['id'])){
+            $crud = new Shop;
+            $shop = $crud->selectIdWithCity((int) $data['id']);
+        }
+        // Pas d'id ou id qui n'existe pas : page d'erreur
+        if(!$shop){
+            http_response_code(404);
+            return View::render('error', ['msg' => 'Crèmerie introuvable']);
+        }
+        // Les images (1 à 3) et les catégories de la crèmerie
+        $image = new ShopImage;
+        $category = new Category;
+        return View::render('shop/show', [
+            'shop' => $shop,
+            'images' => $image->selectByShop($shop['id']),
+            'categories' => $category->selectByShop($shop['id'])
+        ]);
     }
 
     // Affiche le formulaire pour ajouter une crèmerie
