@@ -92,6 +92,8 @@ class ShopController{
         if(!$this->canManage()) return;
         $shop = $this->findShop($data);
         if(!$shop) return;
+        // T15 : une propriétaire ne gère que ses crèmeries (l'admin, toutes)
+        if(!$this->isOwner($shop)) return $this->forbidden();
 
         // On remplit les champs des images et les cases des catégories avec ce qui est dans la base
         $shop = $this->addImagesAndCategories($shop);
@@ -103,6 +105,8 @@ class ShopController{
         if(!$this->canManage()) return;
         $shop = $this->findShop($params);
         if(!$shop) return;
+        // T15 : une propriétaire ne gère que ses crèmeries (l'admin, toutes)
+        if(!$this->isOwner($shop)) return $this->forbidden();
 
         $val = $this->validate($data);
         if($val->isSuccess()){
@@ -126,17 +130,36 @@ class ShopController{
         if(!$this->canManage()) return;
         $shop = $this->findShop($data);
         if(!$shop) return;
+        // T15 : une propriétaire ne supprime que ses crèmeries (l'admin, toutes)
+        if(!$this->isOwner($shop)) return $this->forbidden();
 
         $crud = new Shop;
-        // Les images, catégories, avis et favoris liés partent avec (ON DELETE CASCADE)
-        $crud->delete($shop['id']);
-        return View::redirect('');
+        // Les images, catégories, produits, avis et favoris partent avec (ON DELETE CASCADE)
+        // Mais un produit déjà commandé bloque la suppression (order_items : ON DELETE RESTRICT)
+        try{
+            $crud->delete($shop['id']);
+        }catch(\PDOException $e){
+            return View::render('error', ['msg' => 'Cette crèmerie a des produits déjà commandés : elle ne peut pas être supprimée.']);
+        }
+        // On revient sur Mes crèmeries, où était la crèmerie supprimée
+        return View::redirect('shop/owned');
     }
 
     // Seuls les propriétaires et l'admin peuvent gérer les crèmeries
     // Auth redirige vers le login, mais le code continue, donc on arrête la méthode avec return
     private function canManage():bool{
         return Auth::session() && Auth::role(['owner', 'admin']);
+    }
+
+    // Vrai si la personne connectée est l'admin ou la propriétaire de cette crèmerie
+    private function isOwner(array $shop):bool{
+        return $_SESSION['user_role'] == 'admin' || $shop['owner_id'] == $_SESSION['user_id'];
+    }
+
+    // Page d'erreur 403 : la crèmerie n'est pas à elle
+    private function forbidden(){
+        http_response_code(403);
+        return View::render('error', ['msg' => 'Vous ne pouvez pas gérer cette crèmerie']);
     }
 
     // Trouve la crèmerie à partir de l'id, sinon affiche la page d'erreur
