@@ -17,6 +17,14 @@ Route::post('/shop/delete', 'ShopController@delete');
 Route::get('/shop/show', 'ShopController@show');
 Route::get('/shop/owned', 'ShopController@owned');
 
+// Produits d'une crèmerie (propriétaire ou admin)
+Route::get('/products', 'ProductController@index');
+Route::get('/product/create', 'ProductController@create');
+Route::post('/product/create', 'ProductController@store');
+Route::get('/product/edit', 'ProductController@edit');
+Route::post('/product/edit', 'ProductController@update');
+Route::post('/product/delete', 'ProductController@delete');
+
 // Mon compte : afficher et enregistrer le profil client
 Route::get('/account', 'ProfileController@show');
 Route::post('/account', 'ProfileController@update');
