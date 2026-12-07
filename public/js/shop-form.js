@@ -51,6 +51,27 @@ function validateForm(form) {
         valid = false;
     }
 
+    // L'image 1 est obligatoire, et chaque image remplie doit être une adresse web
+    for (let i = 1; i <= 3; i++) {
+        const image = form.querySelector("#image" + i + "_url");
+        const value = image.value.trim();
+        if (i === 1 && value === "") {
+            showError(image, "L'image 1 est obligatoire");
+            valid = false;
+        } else if (value !== "" && !image.checkValidity()) {
+            // checkValidity : le navigateur vérifie le format d'un champ type="url"
+            showError(image, "L'image " + i + " doit être une adresse web (https://…)");
+            valid = false;
+        }
+    }
+
+    // Au moins une catégorie doit être cochée
+    const checked = form.querySelectorAll('input[name="categories[]"]:checked');
+    if (checked.length === 0) {
+        showError(form.querySelector(".shop-create__category-list"), "Choisir au moins une catégorie");
+        valid = false;
+    }
+
     return valid;
 }
 
