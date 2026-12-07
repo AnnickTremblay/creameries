@@ -7,12 +7,12 @@
     padding: 0;
 }
 
-/* Une ligne par produit : le nom à gauche, le prix à droite */
+/* Une ligne par produit en 3 colonnes : le nom prend la place qui reste, le prix a une largeur fixe */
+/* Comme ça, les prix sont toujours alignés, peu importe la longueur du nom */
 .shop-detail__product {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 7rem auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-sm) var(--spacing-md);
     padding: var(--spacing-sm) var(--spacing-md);
     border: var(--border-default);
@@ -29,8 +29,76 @@
     width: 100%;
 }
 
+/* Prix collé à droite de sa colonne : les $ sont alignés */
+.shop-detail__product strong {
+    text-align: right;
+}
+
+/* Fiche : quantité et bouton Ajouter au panier sur la même ligne que le produit */
+.cart-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* Panier : le libellé Quantité et un petit champ, centrés dans la carte */
+.cart-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-md) 0;
+}
+
+.cart-add .site-form-input,
+.cart-quantity .site-form-input {
+    width: 5rem;
+}
+
+.cart-add .site-button {
+    width: auto;
+}
+
+/* Panier : le total et le bouton Passer la commande, centrés sous les cartes */
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.cart-summary .site-button {
+    width: auto;
+}
+
+/* Accueil : le nombre de produits sous le nom de la crèmerie, en vert foncé */
+.shop-card__count {
+    color: var(--color-icons-greenDark);
+    font-weight: var(--font-bold);
+    font-size: var(--text-btn-size);
+}
+
 /*===== MODE SOMBRE =====*/
 
 .dark-mode .shop-detail__product {
     border-color: var(--color-text-white);
+}
+
+/* Le vert foncé se voit mal sur le fond noir : on prend le vert pâle des boutons */
+.dark-mode .shop-card__count {
+    color: var(--color-btn-green);
+}
+
+/*===== RESPONSIVE =====*/
+
+/* Cellulaire : le nom et le prix sur la 1re ligne, le bouton du panier en dessous */
+@media (max-width: 600px) {
+    .shop-detail__product {
+        grid-template-columns: 1fr auto;
+    }
+
+    .cart-add {
+        grid-column: 1 / -1;
+    }
 }

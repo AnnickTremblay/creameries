@@ -7,6 +7,7 @@ use App\Models\Shop;
 use App\Models\City;
 use App\Models\ShopImage;
 use App\Models\Category;
+use App\Models\Product;
 use App\Providers\View;
 use App\Providers\Validator;
 use App\Providers\Auth;
@@ -34,10 +35,13 @@ class ShopController{
         // Les images (1 à 3) et les catégories de la crèmerie
         $image = new ShopImage;
         $category = new Category;
+        // Les produits de la crèmerie, pour la liste de la fiche (T16 d'Amélie)
+        $product = new Product;
         return View::render('shop/show', [
             'shop' => $shop,
             'images' => $image->selectByShop($shop['id']),
-            'categories' => $category->selectByShop($shop['id'])
+            'categories' => $category->selectByShop($shop['id']),
+            'products' => $product->selectByShop($shop['id'])
         ]);
     }
 

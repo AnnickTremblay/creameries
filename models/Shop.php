@@ -8,10 +8,12 @@ class Shop extends CRUD{
     protected $primaryKey = 'id';
     protected $fillable = ['owner_id', 'city_id', 'name', 'description', 'address', 'postal_code'];
 
-    // Toutes les crèmeries pour l'accueil, avec la ville, la province et la 1re image
+    // Toutes les crèmeries pour l'accueil, avec la ville, la province, la 1re image et le nombre de produits
     public function selectAllWithCity():array{
         // LEFT JOIN : garde aussi les crèmeries sans image (image_url sera vide)
-        $sql = "SELECT s.*, c.name AS city_name, p.name AS province_name, i.image_url
+        // Sous-requête COUNT : compte les produits de chaque crèmerie (0 si elle n'en a pas)
+        $sql = "SELECT s.*, c.name AS city_name, p.name AS province_name, i.image_url,
+                       (SELECT COUNT(*) FROM products pr WHERE pr.shop_id = s.id) AS product_count
                 FROM shops s
                 JOIN cities c ON c.id = s.city_id
                 JOIN provinces p ON p.id = c.province_id

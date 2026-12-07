@@ -25,6 +25,12 @@ Route::get('/product/edit', 'ProductController@edit');
 Route::post('/product/edit', 'ProductController@update');
 Route::post('/product/delete', 'ProductController@delete');
 
+// Panier du client (gardé dans la session)
+Route::get('/cart', 'CartController@index');
+Route::post('/cart/add', 'CartController@add');
+Route::post('/cart/update', 'CartController@update');
+Route::post('/cart/remove', 'CartController@remove');
+
 // Mon compte : afficher et enregistrer le profil client
 Route::get('/account', 'ProfileController@show');
 Route::post('/account', 'ProfileController@update');

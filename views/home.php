@@ -20,6 +20,8 @@
                 <h2 class="shop-card__title">
                     <a class="shop-card__link" href="{{ base }}/shop/show?id={{ shop.id }}">{{ shop.name }}</a>
                 </h2>
+                {# Nombre de produits de la crèmerie, en vert sous le nom #}
+                <p class="shop-card__count">{{ shop.product_count }} produit(s)</p>
                 <address>
                     {{ shop.address }}<br>
                     {{ shop.city_name }}, {{ shop.province_name }}
@@ -27,6 +29,8 @@
                 {% if shop.description %}
                 <p class="shop-card__description">{{ shop.description }}</p>
                 {% endif %}
+                {# Bouton vers la liste des produits sur la fiche #}
+                <a class="shop-card__button site-button" href="{{ base }}/shop/show?id={{ shop.id }}#produits">Voir les produits</a>
                 {# Bouton Modifier pour l'admin ou la propriétaire de cette crèmerie #}
                 {% if not guest and (session.user_role == 'admin' or session.user_id == shop.owner_id) %}
                 <a class="shop-card__button site-button" href="{{ base }}/shop/edit?id={{ shop.id }}">Modifier</a>
