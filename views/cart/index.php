@@ -39,7 +39,7 @@
 
     <div class="cart-summary">
         <p>Total : <strong>{{ total|number_format(2, ',', ' ') }} $</strong></p>
-        {# Passer la commande : la route est ajoutée en T18 #}
+        {# Passer la commande : enregistre la commande dans la base (T18) #}
         <form method="post" action="{{ base }}/cart/checkout">
             <button class="shop-create__submit site-button" type="submit">Passer la commande</button>
         </form>

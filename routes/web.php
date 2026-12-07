@@ -31,6 +31,9 @@ Route::post('/cart/add', 'CartController@add');
 Route::post('/cart/update', 'CartController@update');
 Route::post('/cart/remove', 'CartController@remove');
 
+// Passer la commande avec le panier (client)
+Route::post('/cart/checkout', 'OrderController@store');
+
 // Mon compte : afficher et enregistrer le profil client
 Route::get('/account', 'ProfileController@show');
 Route::post('/account', 'ProfileController@update');
