@@ -37,6 +37,10 @@
                             <li class="nav-list__item"><a href="{{ base }}/shop/create" class="nav-list__link">Ajouter une crèmerie</a></li>
                             <li class="nav-list__item"><a href="{{ base }}/shop/owned" class="nav-list__link">Mes crèmeries</a></li>
                         {% endif %}
+                        {# Panier : seulement pour les clients (T17) #}
+                        {% if session.user_role == 'client' %}
+                            <li class="nav-list__item"><a href="{{ base }}/cart" class="nav-list__link">Panier</a></li>
+                        {% endif %}
                         <li class="nav-list__item"><a href="{{ base }}/account" class="nav-list__link">Mon compte</a></li>
                         {# La route /logout est en GET, donc un lien suffit #}
                         <li class="nav-list__item"><a href="{{ base }}/logout" class="nav-list__link">Se déconnecter</a></li>
