@@ -2,10 +2,11 @@
 // Contrôleur des crèmeries : la liste de l'accueil, la fiche, puis ajouter, modifier et supprimer
 namespace App\Controllers;
 
-// Importe les modèles Shop, City, ShopImage et Category et les classes View, Validator et Auth
+// Importe les modèles Shop, City, ShopImage, ShopCategory et Category et les classes Product, View, Validator et Auth
 use App\Models\Shop;
 use App\Models\City;
 use App\Models\ShopImage;
+use App\Models\ShopCategory;
 use App\Models\Category;
 use App\Models\Product;
 use App\Providers\View;
@@ -62,11 +63,11 @@ class ShopController{
     // Affiche le formulaire pour ajouter une crèmerie
     public function create(){
         if(!$this->canManage()) return;
-        $city = new City;
-        return View::render('shop/create', ['cities' => $city->selectWithProvince(), 'scripts' => ['shop-form.js']]);
+        // formData : les villes, les 13 catégories et le JS
+        return View::render('shop/create', $this->formData());
     }
 
-    // Valide le formulaire et ajoute la crèmerie
+    // Valide le formulaire et ajoute la crèmerie, ses images et ses catégories
     public function store(array $data){
         if(!$this->canManage()) return;
         $val = $this->validate($data);
@@ -76,11 +77,13 @@ class ShopController{
             // owner_id : la personne connectée devient la propriétaire de la crèmerie
             $data['owner_id'] = $_SESSION['user_id'];
             $data['postal_code'] = strtoupper($data['postal_code']);
-            $shop->insert($data);
-            return View::redirect('');
+            // insert retourne l'id de la nouvelle crèmerie : il sert pour les images et les catégories
+            $shopId = $shop->insert($data);
+            $this->saveImagesAndCategories($shopId, $data);
+            // On arrive sur la fiche de la nouvelle crèmerie
+            return View::redirect('shop/show?id='.$shopId);
         }else{
-            $city = new City;
-            return View::render('shop/create', ['errors' => $val->getErrors(), 'shop' => $data, 'cities' => $city->selectWithProvince(), 'scripts' => ['shop-form.js']]);
+            return View::render('shop/create', $this->formData(['errors' => $val->getErrors(), 'shop' => $data]));
         }
     }
 
@@ -90,11 +93,12 @@ class ShopController{
         $shop = $this->findShop($data);
         if(!$shop) return;
 
-        $city = new City;
-        return View::render('shop/edit', ['shop' => $shop, 'cities' => $city->selectWithProvince(), 'scripts' => ['shop-form.js']]);
+        // On remplit les champs des images et les cases des catégories avec ce qui est dans la base
+        $shop = $this->addImagesAndCategories($shop);
+        return View::render('shop/edit', $this->formData(['shop' => $shop]));
     }
 
-    // Valide le formulaire et enregistre les changements
+    // Valide le formulaire et enregistre les changements, les images et les catégories
     public function update(array $data, $params = []){
         if(!$this->canManage()) return;
         $shop = $this->findShop($params);
@@ -107,12 +111,13 @@ class ShopController{
             $data['postal_code'] = strtoupper($data['postal_code']);
             unset($data['owner_id']);
             $crud->update($data, $shop['id']);
-            return View::redirect('');
+            $this->saveImagesAndCategories($shop['id'], $data);
+            // On revient sur la fiche de la crèmerie
+            return View::redirect('shop/show?id='.$shop['id']);
         }else{
             // On garde l'id pour que le formulaire renvoie à la bonne crèmerie
             $data['id'] = $shop['id'];
-            $city = new City;
-            return View::render('shop/edit', ['errors' => $val->getErrors(), 'shop' => $data, 'cities' => $city->selectWithProvince(), 'scripts' => ['shop-form.js']]);
+            return View::render('shop/edit', $this->formData(['errors' => $val->getErrors(), 'shop' => $data]));
         }
     }
 
@@ -148,6 +153,53 @@ class ShopController{
         return $shop;
     }
 
+    // Données communes aux formulaires Ajouter et Modifier : villes, catégories et le JS
+    private function formData(array $data = []):array{
+        $city = new City;
+        $category = new Category;
+        $data['cities'] = $city->selectWithProvince();
+        // select('name') du CRUD : les 13 catégories triées par nom, pour les cases à cocher
+        $data['allCategories'] = $category->select('name');
+        $data['scripts'] = ['shop-form.js'];
+        return $data;
+    }
+
+    // Ajoute image1_url, image2_url, image3_url et les catégories cochées à la crèmerie (pour le formulaire)
+    private function addImagesAndCategories(array $shop):array{
+        $image = new ShopImage;
+        foreach($image->selectByShop($shop['id']) as $img){
+            // position 1 → image1_url, position 2 → image2_url…
+            $shop['image'.$img['position'].'_url'] = $img['image_url'];
+        }
+        $category = new Category;
+        // array_column : garde seulement les id, ex. [2, 5, 9]
+        $shop['categories'] = array_column($category->selectByShop($shop['id']), 'id');
+        return $shop;
+    }
+
+    // Efface les images et les catégories de la crèmerie, puis enregistre celles du formulaire
+    // C'est le plus simple pour modifier : on n'a pas à chercher ce qui a changé
+    private function saveImagesAndCategories(int $shopId, array $data):void{
+        $image = new ShopImage;
+        $image->deleteByShop($shopId);
+        $position = 1;
+        for($i = 1; $i <= 3; $i++){
+            $url = trim($data['image'.$i.'_url'] ?? '');
+            // Une image vide est sautée, les autres gardent l'ordre 1, 2, 3
+            if($url != ''){
+                $image->insert(['shop_id' => $shopId, 'image_url' => $url, 'position' => $position]);
+                $position++;
+            }
+        }
+
+        $shopCategory = new ShopCategory;
+        $shopCategory->deleteByShop($shopId);
+        // categories : le tableau des cases cochées, ex. ['2', '5', '9']
+        foreach($data['categories'] ?? [] as $categoryId){
+            $shopCategory->insert(['shop_id' => $shopId, 'category_id' => (int) $categoryId]);
+        }
+    }
+
     // Mêmes règles pour ajouter et pour modifier
     private function validate(array $data):Validator{
         $val = new Validator;
@@ -156,6 +208,13 @@ class ShopController{
         $val->field('address', $data['address'] ?? '', 'Adresse')->required()->max(255);
         $val->field('city_id', $data['city_id'] ?? '', 'Ville')->required()->int();
         $val->field('postal_code', $data['postal_code'] ?? '', 'Code postal')->max(7);
+        // Images : la 1re est obligatoire, les 3 doivent être des adresses web (500 caractères au plus)
+        $val->field('image1_url', $data['image1_url'] ?? '', 'Image 1')->required()->url()->max(500);
+        $val->field('image2_url', $data['image2_url'] ?? '', 'Image 2')->url()->max(500);
+        $val->field('image3_url', $data['image3_url'] ?? '', 'Image 3')->url()->max(500);
+        // Les cases cochées arrivent dans un tableau : implode en fait un texte pour le Validator
+        $val->field('categories', implode(',', $data['categories'] ?? []), 'Catégorie')->required();
+
         return $val;
     }
 }

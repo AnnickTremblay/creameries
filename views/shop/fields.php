@@ -46,3 +46,43 @@
            class="site-form-input{% if errors.postal_code is defined %} site-form-input__error{% endif %}">
     {% if errors.postal_code is defined %}<p class="site-form-error">{{ errors.postal_code }}</p>{% endif %}
 </div>
+
+{# Images : adresses web (URL), la 1re est obligatoire (shop_image_fields.gotmpl de cone-pistache) #}
+<section class="shop-create__images">
+    <h2>Images</h2>
+    <div class="shop-create__images-panel">
+        {# 1..3 : on répète le même champ pour image1_url, image2_url et image3_url #}
+        {% for i in 1..3 %}
+            {% set key = 'image' ~ i ~ '_url' %}
+            <div class="shop-create__field site-form-field">
+                <label for="{{ key }}" class="site-form-label">
+                    Image {{ i }} {% if i == 1 %}<span aria-hidden="true">*</span>{% else %}(facultative){% endif %}
+                </label>
+                {# attribute(shop, key) : lit shop.image1_url, shop.image2_url… #}
+                <input type="url" id="{{ key }}" name="{{ key }}" value="{{ attribute(shop, key) }}" maxlength="500"
+                       placeholder="https://…" {% if i == 1 %}required{% endif %}
+                       class="site-form-input{% if errors[key] is defined %} site-form-input__error{% endif %}">
+                {% if errors[key] is defined %}<p class="site-form-error">{{ errors[key] }}</p>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{# Catégories : cases à cocher, au moins une. name="categories[]" envoie un tableau à PHP #}
+<section class="shop-create__categories">
+    <h2>Catégories <span>(au moins une)</span></h2>
+    <fieldset>
+        <legend class="shop-create__visually-hidden">Choisir au moins une catégorie</legend>
+        <div class="shop-create__category-list">
+            {% for category in allCategories %}
+            <div class="shop-create__category">
+                {# checked : garde les catégories déjà choisies (base ou formulaire renvoyé) #}
+                <input type="checkbox" id="category-{{ category.id }}" name="categories[]" value="{{ category.id }}"
+                       {% if category.id in shop.categories|default([]) %}checked{% endif %}>
+                <label for="category-{{ category.id }}">{{ category.name }}</label>
+            </div>
+            {% endfor %}
+        </div>
+    </fieldset>
+    {% if errors.categories is defined %}<p class="site-form-error">{{ errors.categories }}</p>{% endif %}
+</section>
