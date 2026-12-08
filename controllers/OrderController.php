@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Shop;
 use App\Providers\View;
 use App\Providers\Auth;
 
@@ -39,5 +40,50 @@ class OrderController{
         // Le panier est vidé après la commande
         unset($_SESSION['cart']);
         return View::render('order/confirmation', ['number' => $number, 'total' => $total]);
+    }
+
+    // Mes commandes : l'historique du client connecté
+    public function index(){
+        if(!Auth::session()) return;
+        $order = new Order;
+        return View::render('order/index', ['orders' => $order->selectByUser($_SESSION['user_id'])]);
+    }
+
+    // Détail d'une commande, ex. /account/order?id=5 (seulement les siennes)
+    public function show($data = []){
+        if(!Auth::session()) return;
+        $crud = new Order;
+        $order = $crud->selectId((int) ($data['id'] ?? 0));
+        // La commande d'un autre client est traitée comme introuvable
+        if(!$order || $order['user_id'] != $_SESSION['user_id']){
+            http_response_code(404);
+            return View::render('error', ['msg' => 'Commande introuvable']);
+        }
+
+        $items = $crud->selectItems($order['id']);
+        $total = 0;
+        foreach($items as $item){
+            $total += $item['quantity'] * $item['unit_price'];
+        }
+        return View::render('order/show', ['order' => $order, 'items' => $items, 'total' => $total]);
+    }
+
+    // Commandes reçues par une crèmerie, ex. /shop/orders?id=3 (sa propriétaire ou l'admin)
+    public function shop($data = []){
+        if(!(Auth::session() && Auth::role(['owner', 'admin']))) return;
+        $crud = new Shop;
+        $shop = $crud->selectId((int) ($data['id'] ?? 0));
+        if(!$shop){
+            http_response_code(404);
+            return View::render('error', ['msg' => 'Crèmerie introuvable']);
+        }
+        // Même règle qu'en T15 : une propriétaire voit seulement les commandes de ses crèmeries
+        if($_SESSION['user_role'] != 'admin' && $shop['owner_id'] != $_SESSION['user_id']){
+            http_response_code(403);
+            return View::render('error', ['msg' => 'Vous ne pouvez pas voir les commandes de cette crèmerie']);
+        }
+
+        $order = new Order;
+        return View::render('order/shop', ['shop' => $shop, 'lines' => $order->selectByShop($shop['id'])]);
     }
 }
