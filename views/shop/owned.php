@@ -28,8 +28,8 @@
                     <a class="shop-card__button site-button" href="{{ base }}/shop/edit?id={{ shop.id }}">Modifier</a>
                     {# Gérer les produits : la page des produits de cette crèmerie (T16) #}
                     <a class="shop-card__button site-button" href="{{ base }}/products?shop_id={{ shop.id }}">Gérer les produits</a>
-                    {# Commandes reçues : Annick enlève le commentaire en T19 #}
-                    {# <a class="shop-card__button site-button" href="{{ base }}/shop/orders?id={{ shop.id }}">Commandes reçues</a> #}
+                    {# Commandes reçues : les commandes de cette crèmerie (T19) #}
+                    <a class="shop-card__button site-button" href="{{ base }}/shop/orders?id={{ shop.id }}">Commandes reçues</a>
                 </article>
             </div>
         {% endfor %}

@@ -7,6 +7,10 @@
         {# Le rôle de la session (client, owner ou admin) affiché en français #}
         {% set roleNames = {'client': 'Client', 'owner': 'Propriétaire', 'admin': 'Admin'} %}
         <p class="auth-page__text">Type de compte : <strong>{{ roleNames[session.user_role] ?? session.user_role }}</strong></p>
+        {# Mes commandes : seulement pour les clients (T19) #}
+        {% if session.user_role == 'client' %}
+        <p class="auth-page__text"><a href="{{ base }}/account/orders">Mes commandes</a></p>
+        {% endif %}
 
         {% if saved %}
         <p class="auth-page__text" role="status">Votre profil a été enregistré</p>
