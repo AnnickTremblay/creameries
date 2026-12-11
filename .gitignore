@@ -1,3 +1,7 @@
 # Git ignorera vendor/ et config.php, mais il enverra config.example.php sur GitHub.
 vendor/
 config.php
+
+# Les images téléversées restent sur chaque serveur, mais le dossier (avec .gitkeep) va sur GitHub
+public/uploads/*
+!public/uploads/.gitkeep
