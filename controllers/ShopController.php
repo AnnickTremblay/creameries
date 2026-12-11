@@ -223,6 +223,49 @@ class ShopController{
         }
     }
 
+    // Vérifie la photo du champ image1, image2 ou image3
+    // Retourne un message d'erreur, ou null si tout est correct (ou si aucune photo n'a été choisie)
+    private function imageError(string $field, string $label):string|null{
+        $file = $_FILES[$field];
+        // error 4 : aucune photo choisie (ce n'est pas une erreur ici)
+        if($file['error'] == 4) {
+            return null;
+        }
+        // error 1 ou plus de 2 Mo : la photo est trop grosse
+        if($file['error'] == 1 or $file['size'] > 2000000){
+            return "$label doit faire 2 Mo au plus.";
+        }
+        // Une autre erreur pendant l'envoi
+        if($file['error'] != 0) {
+            return "$label n'a pas pu être envoyée.";
+        }
+        // getimagesize lit le vrai type à l'intérieur du fichier : un faux .jpg est refusé
+        $info = getimagesize($file['tmp_name']);
+        if(!$info or !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'])) {
+            return "$label doit être une image d'un de ces formats : JPG, PNG ou WebP.";
+        }
+        return null;
+    }
+
+    // Enregistre la photo du champ dans public/uploads/ et retourne son adresse pour la base
+    // (à appeler seulement quand imageError n'a trouvé aucune erreur)
+    private function uploadImage(string $field):string{
+        $file = $_FILES[$field];
+        // L'extension selon le vrai type : jpg, png ou webp
+        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        // $info est un tableau d'informations sur l'image : largeur, hauteur… et 'mime' => 'image/png'
+        $info = getimagesize($file['tmp_name']);
+        $mime = $info['mime'];
+        // On cherche la clé 'image/png' dans $types, ce qui donne 'png'
+        $extension = $types[$mime];
+        // Nom unique sans accents ni espaces : 16 caractères au hasard de 0 à f, ex. 3f9a1c0be47d52e8.jpg
+        $name = bin2hex(random_bytes(8)) . '.' . $extension;
+        // move_uploaded_file : déplace la photo du dossier temporaire de PHP vers public/uploads/
+        move_uploaded_file($file['tmp_name'], 'public/uploads/'.$name);
+        // L'adresse gardée dans shop_images, ex. /public/uploads/3f9a1c0be47d52e8.jpg
+        return ASSET.'/uploads/'.$name;
+    }
+
     // Mêmes règles pour ajouter et pour modifier
     private function validate(array $data):Validator{
         $val = new Validator;
