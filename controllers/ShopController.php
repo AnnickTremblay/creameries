@@ -266,6 +266,23 @@ class ShopController{
         return ASSET.'/uploads/'.$name;
     }
 
+    // Vérifie les 3 photos et retourne leurs erreurs, ex. ['image2' => 'Image 2 doit faire 2 Mo au plus.']
+    // $hasImage1 : true en modification quand la crèmerie a déjà une image (la 1re n'est alors pas obligatoire)
+    private function imageErrors(bool $hasImage1 = false):array{
+        $errors = [];
+        for($i = 1; $i <= 3; $i++) {
+            $error = $this->imageError('image'.$i, 'Image '.$i);
+            if($error){
+                $errors['image'.$i] = $error;
+            }
+        }
+        // La 1re image est obligatoire : une photo choisie (error différent de 4), ou une image déjà enregistrée
+        if($_FILES['image1']['error'] == 4 && !$hasImage1) {
+            $errors['image1'] = 'Image 1 est obligatoire.';
+        }
+        return $errors;
+    }
+    
     // Mêmes règles pour ajouter et pour modifier
     private function validate(array $data):Validator{
         $val = new Validator;
@@ -274,10 +291,6 @@ class ShopController{
         $val->field('address', $data['address'] ?? '', 'Adresse')->required()->max(255);
         $val->field('city_id', $data['city_id'] ?? '', 'Ville')->required()->int();
         $val->field('postal_code', $data['postal_code'] ?? '', 'Code postal')->max(7);
-        // Images : la 1re est obligatoire, les 3 doivent être des adresses web (500 caractères au plus)
-        $val->field('image1_url', $data['image1_url'] ?? '', 'Image 1')->required()->url()->max(500);
-        $val->field('image2_url', $data['image2_url'] ?? '', 'Image 2')->url()->max(500);
-        $val->field('image3_url', $data['image3_url'] ?? '', 'Image 3')->url()->max(500);
         // Les cases cochées arrivent dans un tableau : implode en fait un texte pour le Validator
         $val->field('categories', implode(',', $data['categories'] ?? []), 'Catégorie')->required();
 
