@@ -47,21 +47,27 @@
     {% if errors.postal_code is defined %}<p class="site-form-error">{{ errors.postal_code }}</p>{% endif %}
 </div>
 
-{# Images : adresses web (URL), la 1re est obligatoire (shop_image_fields.gotmpl de cone-pistache) #}
+{# Images : fichiers téléversés (jpg, png ou webp, 2 Mo au plus), la 1re est obligatoire. Le fichier est enregistré dans public/uploads/ et son adresse est gardée dans shop_images #}
 <section class="shop-create__images">
     <h2>Images</h2>
     <div class="shop-create__images-panel">
-        {# 1..3 : on répète le même champ pour image1_url, image2_url et image3_url #}
+        {# 1..3 : on répète le même champ pour image1, image2 et image3 #}
         {% for i in 1..3 %}
-            {% set key = 'image' ~ i ~ '_url' %}
+            {% set key = 'image' ~ i %}
+            {# image1_url, image2_url… : l'image déjà enregistrée (seulement en modification) #}
+            {% set current = attribute(shop, key ~ '_url') %}
             <div class="shop-create__field site-form-field">
                 <label for="{{ key }}" class="site-form-label">
                     Image {{ i }} {% if i == 1 %}<span aria-hidden="true">*</span>{% else %}(facultative){% endif %}
                 </label>
-                {# attribute(shop, key) : lit shop.image1_url, shop.image2_url… #}
-                <input type="url" id="{{ key }}" name="{{ key }}" value="{{ attribute(shop, key) }}" maxlength="500"
-                       placeholder="https://…" {% if i == 1 %}required{% endif %}
-                       class="site-form-input{% if errors[key] is defined %} site-form-input__error{% endif %}">
+                {# En modification : on montre l'image actuelle ; sans nouveau fichier, elle est gardée #}
+                {% if current %}
+                    <img src="{{ current }}" alt="Image {{ i }} actuelle" width="160" loading="lazy">
+                    <p class="site-form-help">Choisir un fichier seulement pour remplacer cette image.</p>
+                {% endif %}
+                <input type="file" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp"
+                    {% if i == 1 and not current %}required{% endif %}
+                    class="site-form-input{% if errors[key] is defined %} site-form-input__error{% endif %}">
                 {% if errors[key] is defined %}<p class="site-form-error">{{ errors[key] }}</p>{% endif %}
             </div>
         {% endfor %}
