@@ -27,6 +27,14 @@ class View {
         echo $twig->render($template.".php", $data);
     }
 
+    // Envoie des données en JSON (pour le JavaScript qui appelle fetch), avec un code HTTP (200 = OK, 404 = introuvable…).
+    static public function json(array $data, int $code = 200) {
+        http_response_code($code);
+        header('Content-Type: application/json; charset=utf-8');
+        // JSON_UNESCAPED_UNICODE : garde les accents lisibles.
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    }
+
     // Redirige vers une autre page du site.
     static public function redirect(string $url){
         header('location:'.BASE.'/'.$url);
