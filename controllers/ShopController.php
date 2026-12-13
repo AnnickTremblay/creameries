@@ -234,10 +234,17 @@ class ShopController
     private function saveImagesAndCategories(int $shopId, array $data): void
     {
         $image = new ShopImage;
+        // Les adresses déjà enregistrées, par position : [1 => '/public/uploads/a1b2.jpg', 2 => …]
+        $old = array_column($image->selectByShop($shopId), 'image_url', 'position');
         $image->deleteByShop($shopId);
         $position = 1;
         for ($i = 1; $i <= 3; $i++) {
-            $url = trim($data['image' . $i . '_url'] ?? '');
+            // error 0 : une nouvelle photo est choisie, on l'enregistre. Sinon on garde l'ancienne
+            if ($_FILES['image' . $i]['error'] == 0) {
+                $url = $this->uploadImage('image' . $i);
+            } else {
+                $url = $old[$i] ?? '';
+            }
             // Une image vide est sautée, les autres gardent l'ordre 1, 2, 3
             if ($url != '') {
                 $image->insert(['shop_id' => $shopId, 'image_url' => $url, 'position' => $position]);
