@@ -118,8 +118,14 @@ class ShopController
         // T15 : une propriétaire ne gère que ses crèmeries (l'admin, toutes)
         if (!$this->isOwner($shop)) return $this->forbidden();
 
+        // Les images déjà enregistrées : si la crèmerie en a la première n'est pas obligatoire
+        $image = new ShopImage;
+        $oldImages = $image->selectByShop($shop['id']);
         $val = $this->validate($data);
-        if ($val->isSuccess()) {
+        // On réunit les erreurs du formulaire (Validator) et celles des photos
+        $errors = array_merge($val->getErrors() ?? [], $this->imageErrors(!empty($oldImages)));
+
+        if (empty($errors)) {
             $crud = new Shop;
             // On ne change pas owner_id : la crèmerie garde sa propriétaire
             $data['postal_code'] = strtoupper($data['postal_code']);
@@ -131,7 +137,13 @@ class ShopController
         } else {
             // On garde l'id pour que le formulaire renvoie à la bonne crèmerie
             $data['id'] = $shop['id'];
-            return View::render('shop/edit', $this->formData(['errors' => $val->getErrors(), 'shop' => $data]));
+
+            // On remet les images actuelles pour les afficher au-dessus des champs
+            foreach ($oldImages as $img) {
+                $data['image' . $img['position'] . '_url'] = $img['image_url'];
+            }
+
+            return View::render('shop/edit', $this->formData(['errors' => $errors, 'shop' => $data]));
         }
     }
 
