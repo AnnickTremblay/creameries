@@ -63,6 +63,14 @@
                 {# En modification : on montre l'image actuelle ; sans nouveau fichier, elle est gardée #}
                 {% if current %}
                     <img src="{{ current }}" alt="Image {{ i }} actuelle" width="160" loading="lazy">
+                                        {% if i > 1 %}
+                        {# Case à cocher stylisée en bouton : l'image part seulement à l'enregistrement, on peut donc annuler #}
+                        <label class="shop-create__delete">
+                            <input type="checkbox" name="delete_{{ key }}" value="1" {% if attribute(shop, 'delete_' ~ key) %}checked{% endif %}>
+                            <span class="shop-create__delete-off">Supprimer l'image</span>
+                            <span class="shop-create__delete-on">Garder l'image</span>                        </label>
+                        <p class="shop-create__delete-note">Cette image sera supprimée à l'enregistrement.</p>
+                    {% endif %}
                     <p class="site-form-help">Choisir un fichier seulement pour remplacer cette image.</p>
                 {% endif %}
                 <input type="file" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp"

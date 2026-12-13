@@ -242,6 +242,9 @@ class ShopController
             // error 0 : une nouvelle photo est choisie, on l'enregistre. Sinon on garde l'ancienne
             if ($_FILES['image' . $i]['error'] == 0) {
                 $url = $this->uploadImage('image' . $i);
+                // Si la case "Supprimer l'image" est cochée (images 2 et 3) : on ne garde pas l'ancienne
+            } elseif ($i > 1 && isset($data['delete_image' . $i])) {
+                $url = '';
             } else {
                 $url = $old[$i] ?? '';
             }
