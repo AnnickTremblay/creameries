@@ -61,6 +61,8 @@ function validateForm(form) {
             valid = false;
         } else if (file && file.size > 2000000) {
             showError(image, "L'image " + i + " doit faire moins de 2 Mo.");
+            // On vide le champ : on peut enregistrer sans cette photo ou en choisir une autre
+            image.value = "";
             valid = false;
         }
     }
