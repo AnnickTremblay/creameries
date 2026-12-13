@@ -5,7 +5,8 @@
         <h1>Ajouter une crèmerie</h1>
     </header>
 
-    <form class="shop-create__form site-form" method="post" action="{{ base }}/shop/create" novalidate>
+    {# enctype="multipart/form-data" : obligatoire pour envoyer des fichiers (les photos) #}
+    <form class="shop-create__form site-form" method="post" action="{{ base }}/shop/create" enctype="multipart/form-data" novalidate>
         {{ include('shop/fields.php') }}
 
         <div class="shop-create__actions">

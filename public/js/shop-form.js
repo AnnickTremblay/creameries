@@ -51,16 +51,16 @@ function validateForm(form) {
         valid = false;
     }
 
-    // L'image 1 est obligatoire, et chaque image remplie doit être une adresse web
+    // L'image 1 est obligatoire (sauf si la crèmerie en a déjà une) et chaque photo fait 2 Mo au plus
     for (let i = 1; i <= 3; i++) {
-        const image = form.querySelector("#image" + i + "_url");
-        const value = image.value.trim();
-        if (i === 1 && value === "") {
-            showError(image, "L'image 1 est obligatoire");
+        const image = form.querySelector("#image" + i);
+        const file = image.files[0];
+        // required : mis par fields.php seulement quand il n'y a pas encore d'image
+        if(image.required && !file) {
+            showError(image, "L'image " + i + " est obligatoire.");
             valid = false;
-        } else if (value !== "" && !image.checkValidity()) {
-            // checkValidity : le navigateur vérifie le format d'un champ type="url"
-            showError(image, "L'image " + i + " doit être une adresse web (https://…)");
+        } else if (file && file.size > 2000000) {
+            showError(image, "L'image " + i + " doit faire moins de 2 Mo.");
             valid = false;
         }
     }
