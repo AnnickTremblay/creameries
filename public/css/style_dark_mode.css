@@ -1,0 +1,15 @@
+/* ===== MODE SOMBRE (T24) ===== */
+/* Les corrections du mode sombre pour les pages des Sprints 2 et 3 */
+/* Le framboise et le bleu des liens se lisent mal sur le fond foncé */
+
+/* Nom de la crèmerie sur les cartes (accueil, recherche) : en blanc comme les autres titres */
+.dark-mode .shop-card__link {
+    color: var(--color-text-white);
+}
+
+/* Lien Créer un compte (connexion) et liens dans un texte (ex. Voir les crèmeries dans Mes commandes) */
+/* p a:not([class]) : seulement les liens sans classe dans un texte (pas le bouton Effacer des filtres) */
+.dark-mode .auth-page__link,
+.dark-mode main p a:not([class]) {
+    color: var(--color-btn-green);
+}

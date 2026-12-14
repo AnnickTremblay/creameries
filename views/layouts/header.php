@@ -16,6 +16,13 @@
         {% endfor %}
     </head>
     <body>
+        {# Thème gardé (T24) : on remet le mode sombre avant l'affichage de la page, sinon elle flashe en blanc
+           Pas encore de choix : on suit le thème de l'ordi ou du cellulaire #}
+        <script>
+            if (localStorage.getItem('theme') === 'dark' || (localStorage.getItem('theme') === null && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark-mode');
+            }
+        </script>
         <header class="header">
             <nav class="nav">
                 <a href="{{ base }}/" class="nav-logo brand-logo">Cone</a>
