@@ -63,6 +63,8 @@ function validateForm(form) {
             showError(image, "L'image " + i + " doit faire moins de 2 Mo.");
             // On vide le champ : on peut enregistrer sans cette photo ou en choisir une autre
             image.value = "";
+            // Vider le champ ne déclenche pas "change" : on le déclenche pour effacer l'aperçu
+            image.dispatchEvent(new Event("change"));
             valid = false;
         }
     }

@@ -63,7 +63,7 @@
                 {# En modification : on montre l'image actuelle ; sans nouveau fichier, elle est gardée #}
                 {% if current %}
                     <img src="{{ current }}" alt="Image {{ i }} actuelle" width="160" loading="lazy">
-                                        {% if i > 1 %}
+                    {% if i > 1 %}
                         {# Case à cocher stylisée en bouton : l'image part seulement à l'enregistrement, on peut donc annuler #}
                         <label class="shop-create__delete">
                             <input type="checkbox" name="delete_{{ key }}" value="1" {% if attribute(shop, 'delete_' ~ key) %}checked{% endif %}>
@@ -73,9 +73,12 @@
                     {% endif %}
                     <p class="site-form-help">Choisir un fichier seulement pour remplacer cette image.</p>
                 {% endif %}
-                <input type="file" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp"
-                    {% if i == 1 and not current %}required{% endif %}
-                    class="site-form-input{% if errors[key] is defined %} site-form-input__error{% endif %}">
+                {# image-preview : image-preview.js affiche l'aperçu de la photo choisie sous le champ (T22) #}
+                <image-preview>
+                    <input type="file" id="{{ key }}" name="{{ key }}" accept="image/jpeg,image/png,image/webp"
+                        {% if i == 1 and not current %}required{% endif %}
+                        class="site-form-input{% if errors[key] is defined %} site-form-input__error{% endif %}">
+                </image-preview>
                 {% if errors[key] is defined %}<p class="site-form-error">{{ errors[key] }}</p>{% endif %}
             </div>
         {% endfor %}
