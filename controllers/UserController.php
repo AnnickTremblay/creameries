@@ -49,4 +49,20 @@ class UserController {
             return View::render('user/create', ['errors' => $errors, 'user' => $data]);
         }
     }
+
+    // API de password.js : valide le mot de passe pendant qu'on le tape (mêmes règles que store)
+    public function apiPassword(){
+        // fetch envoie du JSON : on le lit dans php://input, pas dans $_POST
+        $body = json_decode(file_get_contents('php://input'), true);
+        $password = $body['password'] ?? '';
+
+        $val = new Validator;
+        $val->field('password', $password, 'Mot de passe')->max(20)->min(6);
+
+        if($val->isSuccess()){
+            return View::json(['valid' => true]);
+        }
+        // 422 : données invalides, le message est dans field_errors.password
+        return View::json(['valid' => false, 'field_errors' => $val->getErrors()], 422);
+    }
 }
