@@ -55,4 +55,8 @@ Route::get('/logout', 'AuthController@delete');
 Route::get('/register', 'UserController@create');
 Route::post('/register', 'UserController@store');
 
+// API du mot de passe (password.js) : validation pendant qu'on le tape
+Route::post('/api/account/password/validate', 'UserController@apiPassword');
+
+
 Route::dispatch();
