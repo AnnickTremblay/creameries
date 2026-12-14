@@ -16,11 +16,55 @@ use App\Providers\Auth;
 class ShopController
 {
 
-    // Accueil : affiche toutes les crèmeries de la base
-    public function index()
+    // Accueil : les crèmeries avec la recherche, les filtres et le tri (T21)
+    public function index($data = [])
     {
+        $form = $this->searchForm($data);
         $shop = new Shop;
-        return View::render('home', ['shops' => $shop->selectAllWithCity()]);
+        $city = new City;
+        $category = new Category;
+        return View::render('home', [
+            'shops' => $shop->search($form['search'], $form['city_id'], $form['categories'], $form['sort']),
+            'cities' => $city->selectWithProvince(),
+            'allCategories' => $category->select('name'),
+            'form' => $form,
+            'scripts' => ['live-search.js']
+        ]);
+    }
+
+    // API de live-search.js, ex. /api/shops?search=vanille&sort=rating : la même recherche, en JSON
+    public function apiSearch($data = [])
+    {
+        $form = $this->searchForm($data);
+        $shop = new Shop;
+        $shops = $shop->search($form['search'], $form['city_id'], $form['categories'], $form['sort']);
+        // can_edit : le JS affiche le bouton Modifier seulement à l'admin ou à la propriétaire, comme home.php
+        foreach ($shops as $index => $one) {
+            $shops[$index]['can_edit'] = isset($_SESSION['user_id']) && ($_SESSION['user_role'] == 'admin' || $_SESSION['user_id'] == $one['owner_id']);
+        }
+        return View::json(['shops' => $shops]);
+    }
+
+    // Lit les valeurs du formulaire de recherche (vides quand on arrive sur l'accueil)
+    private function searchForm(array $data): array
+    {
+        $form = [];
+        $form['search'] = trim($data['search'] ?? '');
+        $form['city_id'] = (int) ($data['city_id'] ?? 0);
+        $form['categories'] = [];
+        // categories doit être un tableau (categories[]=1&categories[]=4), sinon on l'ignore
+        if (isset($data['categories']) && is_array($data['categories'])) {
+            // (int) : garde seulement des nombres, pour le SQL et pour recocher les cases dans home.php
+            foreach ($data['categories'] as $categoryId) {
+                $form['categories'][] = (int) $categoryId;
+            }
+        }
+        // Le tri : seulement name, rating ou newest (name par défaut)
+        $form['sort'] = $data['sort'] ?? 'name';
+        if (!in_array($form['sort'], ['name', 'rating', 'newest'])) {
+            $form['sort'] = 'name';
+        }
+        return $form;
     }
 
     // Affiche la fiche d'une crèmerie, ex. /shop/show?id=3 (tout le monde)
