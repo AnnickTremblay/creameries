@@ -6,6 +6,9 @@ use App\Routes\Route;
 Route::get('/', 'ShopController@index');
 Route::get('/home', 'ShopController@index');
 
+// API de la recherche (live-search.js) : les crèmeries en JSON
+Route::get('/api/shops', 'ShopController@apiSearch');
+
 // Ajouter, modifier et supprimer une crèmerie (propriétaire ou admin)
 Route::get('/shop/create', 'ShopController@create');
 Route::post('/shop/create', 'ShopController@store');

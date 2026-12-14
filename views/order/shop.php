@@ -18,8 +18,9 @@
         {% endfor %}
     </div>
     {% else %}
-    <p>Aucune commande pour le moment.</p>
+    {# Même classe que le compteur pour avoir la marge à gauche #}
+    <p class="shop-list__count">Aucune commande pour le moment.</p>
     {% endif %}
-    <a class="site-button" href="{{ base }}/shop/owned">Retour à mes crèmeries</a>
+    <a class="site-button site-button__back" href="{{ base }}/shop/owned">Retour à mes crèmeries</a>
 </section>
 {{ include('layouts/footer.php') }}

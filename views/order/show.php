@@ -21,6 +21,6 @@
     </div>
 
     <p class="shop-list__count">Total : <strong>{{ total|number_format(2, ',', ' ') }} $</strong></p>
-    <a class="site-button" href="{{ base }}/account/orders">Retour à mes commandes</a>
+    <a class="site-button site-button__back" href="{{ base }}/account/orders">Retour à mes commandes</a>
 </section>
 {{ include('layouts/footer.php') }}

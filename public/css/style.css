@@ -242,6 +242,14 @@ address {
   margin-left: var(--spacing-xxl);
 }
 
+/* Bouton Retour sous une liste : centré dans la page */
+/* Les 2 classes : pour passer avant le width: auto du responsive plus bas */
+.site-button.site-button__back {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+}
+
 /* ===== RESPONSIVE ===== */
 
 @media (min-width: 1025px) {
