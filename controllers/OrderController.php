@@ -20,6 +20,15 @@ class OrderController{
             return View::redirect('cart');
         }
 
+        // On vérifie les produits avant de créer la commande : si un produit a été supprimé,
+        // on retourne au panier, qui le retire et recalcule le total
+        $product = new Product;
+        foreach($_SESSION['cart'] as $productId => $quantity){
+            if(!$product->selectId($productId)){
+                return View::redirect('cart');
+            }
+        }
+
         // Numéro unique : CMD + date et heure + id du client, ex. CMD-261205143012-7
         // order_number a 20 caractères au plus : date('ymdHis') écrit l'année sur 2 chiffres
         $number = 'CMD-'.date('ymdHis').'-'.$_SESSION['user_id'];
@@ -28,7 +37,6 @@ class OrderController{
 
         // Une ligne par produit, avec le prix de la base au moment de l'achat
         $item = new OrderItem;
-        $product = new Product;
         $total = 0;
         foreach($_SESSION['cart'] as $productId => $quantity){
             $p = $product->selectId($productId);
