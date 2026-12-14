@@ -255,7 +255,8 @@ class ShopController
         $data['cities'] = $city->selectWithProvince();
         // select('name') du CRUD : les 13 catégories triées par nom, pour les cases à cocher
         $data['allCategories'] = $category->select('name');
-        $data['scripts'] = ['shop-form.js'];
+        // image-preview.js : aperçu des photos choisies (T22)
+        $data['scripts'] = ['shop-form.js', 'image-preview.js'];
         return $data;
     }
 
